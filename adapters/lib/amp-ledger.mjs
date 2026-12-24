@@ -38,6 +38,7 @@
 
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { LEDGER_SCHEMA, ensureHome, sessionsDir } from "./amp-config.mjs";
 
 const STALE_AFTER_MS = 48 * 60 * 60 * 1000;
@@ -254,7 +255,7 @@ function usage() {
 }
 
 const [, , cmd, ...args] = process.argv;
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   switch (cmd) {
     case "open": {
       const [sessionId] = args;
