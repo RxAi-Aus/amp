@@ -207,7 +207,7 @@ git clone https://github.com/RxAi-Aus/AgentMemory.git
 cd AgentMemory
 ```
 
-**Option B — Fork (recommended if you want to contribute back):**
+**Option B — Fork:**
 
 1. Go to the repo on GitHub
 2. Click **Fork** (top-right)
@@ -1509,15 +1509,15 @@ memory atom, and the indexer would compile bug reports into `INDEX.md`. Your own
 memory repo, the one `npm run setup` creates, keeps Issues on; that is where
 memories live.
 
-Pull requests are welcome. Before your PR can be merged you must sign the
-[Contributor License Agreement](./CLA.md) by posting this exact comment on
-your PR:
+**Pull requests are not merged.** `RxAi-Aus/amp` is a published snapshot of a
+private template, so a change merged only there would be overwritten by the next
+snapshot. Report the problem in Discussions instead: what you ran, what happened,
+what you expected, and your operating system and Node version. Fixes are made in
+the template and then published here.
 
-> I have read the CLA Document and I hereby sign the CLA
-
-A bot will check for this and block merging until it is posted. This is required
-because the project uses a dual-license model and contributors must grant
-commercial relicensing rights to the Maintainer.
+The project uses a dual-license model, so contributed code cannot be used
+without a signed [Contributor License Agreement](./CLA.md). A clear report is
+more useful than a patch.
 
 ## Acknowledgements
 

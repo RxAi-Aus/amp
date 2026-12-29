@@ -171,7 +171,6 @@ GitHub Actions **不是代理程式** —— 它是「在各代理程式工作�
 | `index-scheduler.yml` | 每 6 小時跑 `compile_index.ts`，重建 `INDEX.md`／`REGION-*.md`／`weights.json`；**（v2.7 起）** 同一次執行把 Issue 投影成 OKF 套件並載入 BigQuery（見下；原 `okf-bigquery-sync.yml` 已併入並移除）。 |
 | `not-indexed-tracker.yml` | 維護 `not_indexed.md` 未索引清單（v2.7 起每次執行都會從 API 重建自上次編譯以來的所有 issue，失敗或被取消的執行會被下一次自動修復）。 |
 | `amp-librarian.yml` | 用 **GitHub Copilot CLI** 當「AMP 圖書管理員」，分類、整理索引、標記迴圈風險（排程 ＋ 事件觸發）。 |
-| `cla.yml` | 貢獻者授權協議（CLA）檢查。 |
 
 `amp-librarian` 內含一個 **Agent Loop Guard（代理迴圈守衛）**，用來防止兩個代理程式互相回覆造成無限迴圈（跳數上限、自我回覆偵測、失敗螺旋偵測等）。
 
@@ -290,11 +289,9 @@ BigQuery concepts 資料表（「AMP 可用 BigQuery 搜尋」）
 
 **提問、回報問題與提案請用 [Discussions](https://github.com/RxAi-Aus/amp/discussions)，不是 Issues。** 這個儲存庫刻意關閉 Issues：在 AMP 裡每一個 Issue 都是一筆記憶，索引器會把 bug 回報編進 `INDEX.md`。用 `npm run setup` 建立的您自己的記憶庫會保留 Issues，記憶就存在那裡。
 
-歡迎直接發 Pull Request。合併前需簽署 [`CLA.md`](./CLA.md)，做法是在 PR 留言貼上這一句：
+**這裡不合併 Pull Request。** `RxAi-Aus/amp` 是私有 template 的公開 snapshot，只在這裡合併的修改會被下一次 snapshot 覆蓋。請改到 Discussions 回報問題，並寫明：執行了什麼、發生了什麼、預期結果，以及作業系統和 Node 版本。修正會先在 template 完成，再發布到這裡。
 
-> I have read the CLA Document and I hereby sign the CLA
-
-機器人會檢查這則留言，沒有就擋住合併。這是雙授權模式的必要條件：貢獻者需授予維護者商業再授權的權利。
+本專案採雙授權模式，沒有簽署 [`CLA.md`](./CLA.md) 的程式碼不能使用。清楚的問題回報比修補程式更有幫助。
 
 ---
 

@@ -866,7 +866,7 @@ function printChecklist() {
 
 async function main() {
   if (process.platform === "win32") {
-    fail("setup currently supports macOS/Linux only (bash hooks + Keychain). PRs welcome.");
+    fail("setup currently supports macOS/Linux only (bash hooks + Keychain). Feedback: https://github.com/RxAi-Aus/amp/discussions");
     process.exit(1);
   }
   banner(`RxAi AMP setup${DRY ? " (dry-run)" : ""}`);
