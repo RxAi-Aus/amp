@@ -36,8 +36,9 @@
  * `closed_at`). Any activity on a closed or stale ledger reopens it.
  */
 
-import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { LEDGER_SCHEMA, ensureHome, sessionsDir } from "./amp-config.mjs";
 
 const STALE_AFTER_MS = 48 * 60 * 60 * 1000;
@@ -253,8 +254,20 @@ function usage() {
   process.exit(1);
 }
 
+/** Compare real file paths, never a hand-built file:// string: that form cannot
+ *  match a Windows path, an escaped character or a symlink, and the CLI then
+ *  exits 0 without running. */
+function isMainModule() {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1]);
+  } catch {
+    return false; // argv[1] is not a file: imported under `node -e … <arg>` (post-commit hook)
+  }
+}
+
 const [, , cmd, ...args] = process.argv;
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMainModule()) {
   switch (cmd) {
     case "open": {
       const [sessionId] = args;

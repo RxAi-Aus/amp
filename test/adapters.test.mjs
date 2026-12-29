@@ -4,10 +4,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { loadLedger, obligations, openLedger, recordBoundary, saveLedger, surfaceIssue } from "../adapters/lib/amp-ledger.mjs";
 import {
   MATCH_THRESHOLD,
@@ -454,6 +454,34 @@ test("amp-ledger tells injected memories from agent-fetched ones in obligations"
 // injected memories were ledgered like agent fetches. A ledger holding only
 // injected surfaces and no boundaries must let the Stop hook exit 0 with no
 // block; one the agent fetched itself still gets the single checkpoint.
+test("amp-ledger CLI runs from any install path and stays inert when imported", (t) => {
+  // The entry guard once compared import.meta.url with a hand-built file://
+  // string. Windows paths, URL-escaped characters (a space) and symlinks never
+  // matched, so every command exited 0 without doing anything.
+  const home = mkdtempSync(path.join(tmpdir(), "amp-ledger-cli-test-"));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const env = { ...process.env, RXAI_AMP_HOME: path.join(home, "amp") };
+  const node = (args) => execFileSync("node", args, { encoding: "utf8", env, timeout: 20_000 });
+
+  const spaced = path.join(home, "dir with space");
+  cpSync(path.join(root, "adapters/lib"), spaced, { recursive: true });
+  const linked = path.join(home, "linked");
+  symlinkSync(spaced, linked, "junction"); // the type only matters on Windows
+
+  for (const [label, dir] of [["space", spaced], ["symlink", linked]]) {
+    const cli = path.join(dir, "amp-ledger.mjs");
+    node([cli, "surface", label, "7", "a", "title"]);
+    assert.equal(JSON.parse(node([cli, "status", label])).recall.surfaced[0].issue, 7, label);
+  }
+
+  // The post-commit hook imports the module under `node -e` with a session key,
+  // not a file, in argv[1]: the guard must neither run the CLI nor throw.
+  const url = pathToFileURL(path.join(spaced, "amp-ledger.mjs")).href;
+  const script = `import(${JSON.stringify(url)}).then((m) => process.stdout.write(typeof m.loadLedger))`;
+  assert.equal(node(["-e", script, "git-shell-20260101"]), "function");
+  assert.equal(node(["-e", script]), "function");
+});
+
 test("claude-code stop hook does not block a session whose only recall was injected", (t) => {
   const home = mkdtempSync(path.join(tmpdir(), "amp-stop-test-"));
   t.after(() => rmSync(home, { recursive: true, force: true }));
